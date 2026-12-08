@@ -192,11 +192,6 @@ See the ER diagram in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#6-database-e
 - [ ] Start with Windows (autostart option)
 - [ ] Windows installer / packaged `.exe`
 
-## Documentation
-
-- [Architecture and diagrams](docs/ARCHITECTURE.md)
-- [Development guide](docs/DEVELOPMENT.md)
-
 ## Contributing
 
 1. Create a branch from `main`: `git checkout -b feature/short-description`

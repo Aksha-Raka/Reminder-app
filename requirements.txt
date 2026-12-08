@@ -1,0 +1,4 @@
+PyQt6>=6.6
+supabase>=2.0
+python-dotenv>=1.0
+pygments>=2.17

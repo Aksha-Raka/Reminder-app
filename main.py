@@ -53,6 +53,10 @@ class AppController:
             self.login.close()
             self.login = None
 
+        self.pick_team_and_open()
+
+    def pick_team_and_open(self) -> None:
+        """Pilih tim pertama user; kalau belum punya tim, tampilkan dialog buat/gabung."""
         try:
             teams = team_service.my_teams()
         except Exception as e:  # noqa: BLE001
@@ -71,9 +75,19 @@ class AppController:
 
         self.open_window()
 
+    def on_left_team(self) -> None:
+        """Dipanggil setelah user keluar dari tim: tutup window lama, lalu pilih tim lain."""
+        self.timer.stop()
+        if self.window:
+            self.window.force_close()
+            self.window = None
+        self.team = None
+        self.pick_team_and_open()
+
     def open_window(self) -> None:
         self.window = MainWindow(self.user, self.team)
         self.window.logout_requested.connect(self.logout)
+        self.window.left_team.connect(self.on_left_team)
         self.window.hidden_to_tray.connect(self._tray_hint)
         self.window.show()
         self._seen.clear()

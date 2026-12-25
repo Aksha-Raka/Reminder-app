@@ -43,6 +43,28 @@ def join_team(code: str) -> Team:
     return _row_to_team(res.data)
 
 
+def leave_team(team_id: str, user_id: str) -> None:
+    """Keluar dari tim: hapus baris keanggotaan sendiri (diizinkan policy `members_leave`).
+
+    Note yang pernah kamu kirim tetap ada di tim. Bisa gabung lagi pakai kode undangan.
+    """
+    client = get_client()
+    try:
+        client.table("team_members").delete().eq("team_id", team_id).eq("user_id", user_id).execute()
+        # Verifikasi: kalau RLS menolak diam-diam, barisnya masih ada.
+        still = (
+            client.table("team_members")
+            .select("user_id")
+            .eq("team_id", team_id)
+            .eq("user_id", user_id)
+            .execute()
+        )
+    except Exception as e:  # noqa: BLE001
+        raise TeamError(_clean_error(e)) from e
+    if still.data:
+        raise TeamError("Gagal keluar dari tim. Coba lagi atau cek policy members_leave di database.")
+
+
 def my_teams() -> list[Team]:
     res = (
         get_client()

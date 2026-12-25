@@ -6,13 +6,14 @@ from PyQt6.QtWidgets import (
     QLabel,
     QListWidget,
     QMainWindow,
+    QMessageBox,
     QPushButton,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
 )
 
-from core import notes_service
+from core import notes_service, team_service
 from core.worker import run_async
 from ui.notes_view import NotesView
 from ui.todo_view import TodoView
@@ -20,6 +21,7 @@ from ui.todo_view import TodoView
 
 class MainWindow(QMainWindow):
     logout_requested = pyqtSignal()
+    left_team = pyqtSignal()
     hidden_to_tray = pyqtSignal()
 
     def __init__(self, user, team):
@@ -46,6 +48,8 @@ class MainWindow(QMainWindow):
         code_btn = QPushButton(f"Kode undangan: {team.invite_code}  (salin)")
         code_btn.setFlat(True)
         code_btn.clicked.connect(lambda: QApplication.clipboard().setText(team.invite_code))
+        leave_btn = QPushButton("Keluar tim")
+        leave_btn.clicked.connect(self._confirm_leave)
         logout_btn = QPushButton("Keluar akun")
         logout_btn.clicked.connect(self.logout_requested.emit)
         header = QHBoxLayout()
@@ -53,6 +57,7 @@ class MainWindow(QMainWindow):
         header.addWidget(who)
         header.addStretch()
         header.addWidget(code_btn)
+        header.addWidget(leave_btn)
         header.addWidget(logout_btn)
 
         body = QHBoxLayout()
@@ -78,6 +83,24 @@ class MainWindow(QMainWindow):
     def _members_loaded(self, members) -> None:
         self.notes_view.set_members(members)
         self.todo_view.set_members(members)
+
+    def _confirm_leave(self) -> None:
+        answer = QMessageBox.question(
+            self,
+            "Keluar tim",
+            f"Keluar dari tim \"{self.team.name}\"?\n\n"
+            "Kamu ga bakal bisa lihat note dan todo tim ini lagi. "
+            "Bisa gabung lagi nanti pakai kode undangan.",
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        run_async(
+            team_service.leave_team,
+            lambda _r: self.left_team.emit(),
+            lambda msg: QMessageBox.warning(self, "Gagal keluar tim", msg),
+            self.team.id,
+            self.user.id,
+        )
 
     def force_close(self) -> None:
         """Tutup beneran (dipakai saat logout atau quit), bukan sembunyi ke tray."""

@@ -1,4 +1,3 @@
-"""Dialog buat tim baru atau gabung pakai kode undangan."""
 from PyQt6.QtWidgets import (
     QDialog,
     QLabel,
